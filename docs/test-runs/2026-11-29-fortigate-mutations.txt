@@ -1,0 +1,78 @@
+mutation run over 3 modules, 73 mutants
+  1  CAUGHT         fortireview.py: FR001 switched off
+  2  CAUGHT         fortireview.py: FR002 switched off
+  3  CAUGHT         fortireview.py: FR003 switched off
+  4  CAUGHT         fortireview.py: FR004 switched off
+  5  CAUGHT         fortireview.py: FR005 switched off
+  6  CAUGHT         fortireview.py: FR006 switched off
+  7  CAUGHT         fortireview.py: FR007 switched off
+  8  CAUGHT         fortireview.py: FR008 switched off
+  9  CAUGHT         fortireview.py: FR009 switched off
+ 10  CAUGHT         fortireview.py: FR010 switched off
+ 11  CAUGHT         fortireview.py: FR011 switched off
+ 12  CAUGHT         fortireview.py: FR012 switched off
+ 13  CAUGHT         fortireview.py: FR013 switched off
+ 14  CAUGHT         fortireview.py: FR014 switched off
+ 15  CAUGHT         fortireview.py: FR001 critical severity from the WAN side dropped
+ 16  CAUGHT         fortireview.py: a 0.0.0.0/0 object is no longer read as all
+ 17  CAUGHT         fortireview.py: address groups are not expanded
+ 18  CAUGHT         fortireview.py: service groups are not expanded
+ 19  CAUGHT         fortireview.py: shadowing ignores the schedule
+ 20  CAUGHT         fortireview.py: a disabled earlier policy still shadows
+ 21  CAUGHT         fortireview.py: a negated later policy is still compared
+ 22  CAUGHT         fortireview.py: a host is said to cover its whole subnet (containment becomes equality)
+ 23  CAUGHT         fortireview.py: a deny shadowed by an accept is only low
+ 24  CAUGHT         fortireview.py: zones are not expanded into their interfaces
+ 25  CAUGHT         fortireview.py: `any` as an outer interface no longer covers everything
+ 26  CAUGHT         fortireview.py: a final deny that does not log is accepted
+ 27  CAUGHT         fortireview.py: the final policy check looks at the first policy
+ 28  CAUGHT         fortireview.py: utm logging with no profile is accepted
+ 29  CAUGHT         fortireview.py: http and telnet on an interface are not read
+ 30  CAUGHT         fortireview.py: global admin-telnet is not read
+ 31  CAUGHT         fortireview.py: a 0.0.0.0 trusted host counts as a limit
+ 32  CAUGHT         fortireview.py: an interface named wan is not a WAN interface
+ 33  CAUGHT         fortireview.py: role wan is not a WAN interface
+ 34  CAUGHT         fortireview.py: a negated policy is still reported as any-any
+ 35  CAUGHT         fortireview.py: any-any no longer needs the service to be ALL
+ 36  CAUGHT         fortireview.py: FR011 also reports the any-any policy
+ 37  CAUGHT         fortireview.py: IP ranges are not read
+ 38  CAUGHT         fortireview.py: unset does not remove a setting
+ 39  CAUGHT         fortireview.py: append replaces instead of adding
+ 40  CAUGHT         fortireview.py: a second config block replaces the first
+ 41  CAUGHT         fortireview.py: an `end` with no `next` leaves the entry open
+ 42  CAUGHT         fortireview.py: an admin timeout of 120 minutes is accepted
+ 43  CAUGHT         fortireview.py: strong-crypto disable is not read
+ 44  CAUGHT         fortireview.py: the input size limit is gone
+ 45  CAUGHT         fortireview.py: `all` is reported as an undefined address
+ 46  CAUGHT         fortireview.py: a group member counts as unused
+ 47  CAUGHT         fortireview.py: negate flags are not read
+ 48  CAUGHT         fortireview.py: the command line always exits 0
+ 49  CAUGHT         fortireview.py: FR009 reports the enabled policies instead of the disabled ones
+ 50  CAUGHT         fortireview.py: a line the reader does not understand is dropped
+ 51  CAUGHT         fortireview.py: a missing end is not noted
+ 52  CAUGHT         fortireview.py: SNMP community names are matched against private only
+ 53  CAUGHT         fortigate_config.py: a missing key is not a difference
+ 54  CAUGHT         fortigate_config.py: multi-value settings are compared in order
+ 55  CAUGHT         fortigate_config.py: the write-only password is compared as text
+ 56  CAUGHT         fortigate_config.py: the readback after a write is skipped
+ 57  CAUGHT         fortigate_config.py: every entry is sent every time
+ 58  CAUGHT         fortigate_config.py: the table is not read again after a write
+ 59  CAUGHT         fortigate_config.py: a refused entry is not reported
+ 60  CAUGHT         fortigate_config.py: unchanged entries are not counted
+ 61  CAUGHT         fortigate_config.py: srcintf is no longer quoted
+ 62  CAUGHT         fortigate_config.py: a singleton table is not read back
+ 63  CAUGHT         fortigate_config.py: a numeric entry name is quoted
+ 64  CAUGHT         vswitch.py: an access port accepts a tagged frame
+ 65  CAUGHT         vswitch.py: a trunk accepts a VLAN it does not carry
+ 66  CAUGHT         vswitch.py: MAC learning ignores the VLAN
+ 67  CAUGHT         vswitch.py: flooding crosses VLANs
+ 68  CAUGHT         vswitch.py: a trunk gets untagged frames
+ 69  CAUGHT         vswitch.py: a multicast source address is learned
+ 70  CAUGHT         vswitch.py: a frame for a host on its own port is flooded
+ 71  CAUGHT         vswitch.py: the priority bits are kept in the VLAN id
+ 72  CAUGHT         vswitch.py: an access port may carry several VLANs
+ 73  CAUGHT         vswitch.py: VLAN ids are not range checked
+fortireview.py: 52 of 52 mutants caught by a red test run
+fortigate_config.py: 11 of 11 mutants caught by a red test run
+vswitch.py: 10 of 10 mutants caught by a red test run
+total: 73 of 73

@@ -1,0 +1,40 @@
+2026-11-29T15:45:30+08:00
+Python 3.13.14
+fortigate/samples/clean-edge.conf: 0 finding(s)
+fortigate/samples/fault-any-any.conf: 6 finding(s)
+  FR012 low      line 92   address object office-net is not used by any policy or group
+      fix: Delete it.
+  FR010 low      line 101  address object everything is 0.0.0.0/0, the same as all
+      fix: Delete it and name the real network.
+  FR002 medium   line 135  policy 1 (accept) has logging disabled
+      fix: set logtraffic all
+  FR001 high     line 146  policy 2 accepts any source to any destination on any service
+      fix: Name the source and destination objects and the services the traffic needs.
+  FR003 medium   line 158  the last policy is not an explicit, logged deny of all traffic (the implicit deny exists but writes no log line)
+      fix: Add a last policy: srcintf any, dstintf any, all, all, ALL, action deny, logtraffic all.
+  FR011 medium   line 158  policy 3 allows every service between the named addresses
+      fix: Replace ALL with the services the traffic needs.
+fortigate/samples/fault-mgmt.conf: 7 finding(s)
+  FR005 high     line 2    admin-telnet is enabled in the global settings
+      fix: set admin-telnet disable
+  FR014 low      line 2    admintimeout is 120 minutes
+      fix: set admintimeout 10
+  FR014 medium   line 2    strong-crypto is disabled
+      fix: set strong-crypto enable
+  FR006 medium   line 27   administrator auditor has no trusted host limit
+      fix: set trusthost1 <management subnet> <mask>
+  FR005 high     line 38   interface port2 allows administration over http
+      fix: set allowaccess ping https ssh
+  FR007 high     line 38   WAN interface port2 allows http, https, ssh from the outside
+      fix: Remove the management services from the WAN interface (keep ping at most).
+  FR008 medium   line 88   SNMP community public is a well known default
+      fix: Use a long random community name, or SNMPv3.
+fortigate/samples/fault-shadow.conf: 4 finding(s)
+  FR011 medium   line 132  policy 1 allows every service between the named addresses
+      fix: Replace ALL with the services the traffic needs.
+  FR004 low      line 144  policy 2 is shadowed by policy 1 (a redundant policy)
+      fix: Move the narrower policy above the broader one, or delete it.
+  FR004 high     line 155  policy 3 is shadowed by policy 1 (a deny that never matches)
+      fix: Move the narrower policy above the broader one, or delete it.
+  FR004 low      line 178  policy 5 is shadowed by policy 4 (a redundant policy)
+      fix: Move the narrower policy above the broader one, or delete it.

@@ -1,0 +1,8 @@
+2026-11-29T15:42:06 vswitch ports: cam:15011 access 10, office:15012 access 10 (for this test), rec:15014 access 40
+2026-11-29T15:42:09 three Alpine guests logged in 3 s after start (QEMU 11.1.0)
+2026-11-29T15:42:10 PASS  cam -> office ping answered (expected answer)
+2026-11-29T15:42:11 PASS  office -> cam ping answered (expected answer)
+2026-11-29T15:42:14 PASS  cam -> rec ping unanswered (expected no answer)
+2026-11-29T15:42:17 PASS  rec -> office ping unanswered (expected no answer)
+2026-11-29T15:42:17 arp table on cam: 10.99.0.13 dev eth0  used 0/0/0 probes 6 FAILED | 10.99.0.12 dev eth0 lladdr 52:54:00:fd:6c:00 ref 1 used 0/0/0 probes 4 REACHABLE
+2026-11-29T15:42:17 stopped every process

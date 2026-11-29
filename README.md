@@ -84,6 +84,7 @@ The first five rows are from `docs/last_run.json`, one run on one machine, so re
 | A 40 s VPN block, then unblocked | fresh handshake on both ends within **about 5 s** |
 | Smart lock slice (`iot/`, one run, saved in `docs/iot/`) | 456 tests pass; 133 of 133 deliberate breakages turn a test red; the diagnosis tool named the induced layer in 17 of 17 runs |
 | Smart doormat firmware (`esp32/`, one run, saved in `esp32/docs/test-runs/`) | 101 Unity tests and 61 host tests pass; 77 of 77 deliberate breakages turn a test red; the firmware boots in Espressif QEMU and prints the same 36 trace lines as the host build; the Wokwi simulator greeted a simulated step |
+| FortiOS policy reviewer, VLAN switch and applier (`fortigate/`, one run, `docs/test-runs/`) | 209 tests pass; 73 of 73 breakages turn a test red; three Alpine guests under QEMU confirmed VLAN isolation (4 of 4 pings as expected). Not yet run against a FortiGate-VM |
 | No-fault soak, about 5.5 minutes (`scripts/soak_summary.py`) | 43 probes, every one `up`; the handshake age climbed to 118 s and reset twice (two WireGuard rekeys). The first version's 30 s threshold would have called most of this "down" |
 
 `verify.py`: **16/16** checks. `pytest`: 22 passed, 1 skipped (the skip is OS-specific, see below).
@@ -106,23 +107,14 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 4. **A closed-port unit test passed on Linux and failed on Windows.** Windows keeps retrying SYNs to a closed local
    port for about 2 s, so it looks like a timeout. The test is skipped on Windows with the reason written next to it.
 
-## Security layer
+## Security layer, vulnerability assessment and IAM
 
-`security/` adds log correlation, a playbook responder and a Junos configuration reviewer to this lab. It was built and tested against this Docker model of a camera site, planted and generated logs, and sample Junos configurations written from Juniper's documentation. The long version is in [`docs/security.md`](docs/security.md) and [`security/README.md`](security/README.md).
+`security/` adds log correlation, a playbook responder, a Junos configuration reviewer, a vulnerability scan with CVE triage and single sign on with a TOTP code to this lab. It was built and tested against the Docker model of a camera site, planted and generated logs, saved real NVD, CISA KEV and FIRST EPSS answers, sample Junos configurations written from Juniper's documentation and two sample users (listed in [`security/README.md`](security/README.md)). The long versions are in [`docs/security.md`](docs/security.md) and [`docs/vuln-and-iam.md`](docs/vuln-and-iam.md).
 
-- **SIEM.** The Wazuh manager (4.14.10) runs behind `--profile security`, so `docker compose up` and `verify.py` are unchanged. Seven custom rules join the monitor's state changes, the edge router's firewall drops and an ssh log (the ssh log and one of the two sweeps are generated). In `wazuh-logtest` the 5 planted logs fired the expected rules and the 2 benign logs fired none. `scripts/verify_security.py` ran 51 checks against the live lab, all passing.
-- **Responder.** `security/respond.py` runs a YAML playbook per alert (enrich, notify, block, ticket), defaults to a dry run and keeps a hash-chained audit trail. On the 9 live alerts `--apply` blocked the two generated attacker addresses with `iptables` (read back, then removed). 52 tests, and 13 of 13 deliberate breakages turned a test red.
-- **Junos review.** `security/junos_review.py` checks 16 things in a configuration read as text. It found 27 of the 27 planted faults across four sample configs and nothing on the two clean ones, and 16 of 16 rule-removal mutants turned a test red. It was written from Juniper's documentation and never run against a Junos device.
-- [`security/COMPLIANCE-MAP.md`](security/COMPLIANCE-MAP.md) maps each rule to a NIST CSF 2.0 subcategory, a HIPAA Security Rule citation, a SOC 2 criterion and NYDFS 23 NYCRR 500 sections. It is a reference mapping, not legal advice.
-
-## Vulnerability assessment and IAM
-
-`security/vuln/` and `security/iam/` add a vulnerability scan with CVE triage, and single sign on with a TOTP code. They were built and tested against the Docker model of the camera site, saved real NVD, CISA KEV and FIRST EPSS answers, and two sample users. The long version is in [`docs/vuln-and-iam.md`](docs/vuln-and-iam.md).
-
-- **Scans.** `security/vuln/scan.sh` runs Nuclei v3.11.1 with its 11,288 community templates behind a scope guard that refuses any target outside loopback and this repo's subnets (75 tests). It found 20 matches, all severity info: 12 fixed, 3 accepted with a written reason (no TLS on loopback) and 5 that only describe the service; a re-run found exactly the 3 accepted. It reached Keycloak and the SSO proxy only up to their first redirect. A passive ZAP 2.17.0 baseline scan found 10 alert types, none High; I fixed the 3 real ones on the hub and a rerun found 2 Informational alerts.
-- **CVE triage.** `security/vuln/cve_triage.py` builds a 15 component inventory, asks NVD, the CISA catalogue and EPSS, and ranks by known exploited, EPSS, CVSS, then reachability. It works offline from saved answers. 3 components have no CPE entry, so they are reported UNKNOWN, not clean. Of 59 first matches, 42 are findings (41 FFmpeg, 1 Python), none known exploited.
-- **IAM.** Keycloak 26.8.2 (dev mode, `--profile iam`) and oauth2-proxy v7.15.6 put the dashboard behind single sign on with a required TOTP code, two roles, a 60 second access token and brute force detection; `security/iam/check_iam.sh` passed 39 of 39 live checks. The sample users, for this lab only, are `viewer.sample` (`ViewerSample-2026`) and `admin.sample` (`AdminSample-2026`).
-- **Tests and limits.** 179 new offline tests and 41 new mutants, each of which turns a test red (70 of 70 across the security layer). Keycloak is in dev mode over plain HTTP, and NVD matches upstream versions, so a patched Debian package can show CVEs that are already fixed.
+- **SIEM and responder.** The Wazuh manager (4.14.10) runs behind `--profile security`. Seven custom rules joined the monitor's state changes, the edge router's firewall drops and an ssh log; `scripts/verify_security.py` ran 51 checks against the live lab, all passing. `security/respond.py` runs a YAML playbook per alert, defaults to a dry run and keeps a hash-chained audit trail (52 tests, 13 of 13 breakages caught).
+- **Junos review.** `security/junos_review.py` checks 16 things in a configuration read as text. It found 27 of the 27 planted faults across four sample configs and nothing on the two clean ones. It was never run against a Junos device. [`security/COMPLIANCE-MAP.md`](security/COMPLIANCE-MAP.md) maps each rule to NIST CSF 2.0, HIPAA, SOC 2 and NYDFS 500.
+- **Scans and CVE triage.** `security/vuln/scan.sh` runs Nuclei v3.11.1 behind a scope guard that refuses any target outside loopback and this repo's subnets (75 tests): 20 matches, all severity info. A passive ZAP 2.17.0 baseline found 10 alert types, none High. `cve_triage.py` ranks by known exploited, EPSS, CVSS, then reachability, and works offline from saved answers.
+- **IAM.** Keycloak 26.8.2 (dev mode, `--profile iam`) and oauth2-proxy v7.15.6 put the dashboard behind single sign on with a required TOTP code, two roles and brute force detection; `security/iam/check_iam.sh` passed 39 of 39 live checks. Keycloak runs over plain HTTP in dev mode.
 
 ## Smart lock integration
 
@@ -135,6 +127,13 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 `esp32/` adds ESP32 firmware and a phone control page for a smart doormat: a step on a pressure pad triggers a greeting with sound, animated eyes and an LED effect, and the mat takes commands over REST, WebSocket, MQTT and BLE. It was tested in simulation (host tests, Espressif's QEMU, the Wokwi simulator) and **has never been flashed to hardware**. Write up: [`esp32/README.md`](esp32/README.md). Wiring and flashing: [`esp32/docs/setup-guide.md`](esp32/docs/setup-guide.md).
 
 - **Firmware and page.** The device logic is C++ with no Arduino headers, so the same code runs on the board, in the tests and under QEMU. MQTT uses this repo's mosquitto broker with two new users in its access list. 101 Unity test cases and 61 host tests pass, 77 of 77 deliberate breakages of its guards turn a test red, and QEMU prints the same 36 trace lines as the host build. The camera driver, BLE and the I2S audio code compile and were not run.
+
+## FortiGate slice
+
+`fortigate/` adds a FortiOS policy reviewer, a VLAN switch for QEMU guests and an idempotent applier for a FortiGate-VM configuration. The reviewer and the switch ran and are tested. The applier is tested against an in-memory stand-in only, because the FortiGate-VM image needs a FortiCloud sign-up that asks for a human check. Write up: [`docs/fortigate.md`](docs/fortigate.md).
+
+- **Reviewer.** `fortigate/fortireview.py` reads `show full-configuration` text and checks 14 things: any-any accept, logging off, a missing logged final deny, shadowed policies with groups, zones and schedules resolved, http or telnet administration, management on the WAN and more. It found every planted fault in three sample configs and nothing in the clean one. 125 tests, 52 of 52 breakages caught.
+- **Switch and guests.** `fortigate/lab/vswitch.py` is a VLAN-aware switch for QEMU `-netdev stream` links, so guests share VLANs with no tap device and no administrator rights. Three Alpine Linux guests under QEMU 11.1.0 and WHPX answered inside a VLAN and not across one.
 
 ## Layout
 
@@ -150,6 +149,7 @@ docs/                     last_run.json, demo.gif, demo.mp4, security.md, vuln-a
 security/                 Wazuh rules and decoders, sensors, playbooks, respond.py, junos_review.py, vuln/ (Nuclei, ZAP, CVE triage), iam/ (Keycloak realm, checks), tests
 iot/                      the smart lock slice: lock simulator, vendor cloud stand-in, connector, diagnosis tool, tests (iot/README.md)
 esp32/                    the smart doormat slice: lib/doormat_core (device logic), firmware/, web/ (control page), host/ (emulation), tests/, qemu/, wokwi/ (esp32/README.md)
+fortigate/                the FortiGate slice: fortireview.py (policy reviewer), lab/ (VLAN switch, guests, applier), samples/, tests/ (fortigate/README.md)
 ```
 
 ## Scope and next steps

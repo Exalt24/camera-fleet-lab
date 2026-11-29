@@ -1,0 +1,2 @@
+pytest==9.2.0
+# paramiko is only needed to apply the configuration to a running FortiGate-VM (fortigate_config.py apply); the tests do not import it
