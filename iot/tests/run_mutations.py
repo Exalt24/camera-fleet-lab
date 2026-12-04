@@ -310,7 +310,7 @@ def run_group(label: str, mutants: list, jobs: int, only: str | None, check_only
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="all", choices=["all", *GROUPS])
-    ap.add_argument("--jobs", type=int, default=0, help="parallel mutants for the offline group (the others run serially)")
+    ap.add_argument("--jobs", type=int, default=8, help="parallel mutants for the offline group (the others run serially)")
     ap.add_argument("--only")
     ap.add_argument("--check-anchors", action="store_true")
     ap.add_argument("--save")
@@ -336,7 +336,7 @@ def main() -> int:
     ok = True
     try:
         for g in wanted:
-            jobs = (args.jobs or 4) if g == "offline" else 1          # the groups that share a broker and induce timing faults run one at a time
+            jobs = (args.jobs or 8) if g == "offline" else 1          # the groups that share a broker and induce timing faults run one at a time
             c, t = run_group(g, GROUPS[g], jobs, args.only, args.check_anchors, broker_json if g in ("sim", "diagnose") else None, log)
             if t == 0:
                 continue                                         # nothing selected in this group

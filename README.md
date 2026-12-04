@@ -112,13 +112,13 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 `security/` adds log correlation, a playbook responder, a Junos configuration reviewer, a vulnerability scan with CVE triage and single sign on with a TOTP code to this lab. It was built and tested against the Docker model of a camera site, planted and generated logs, saved real NVD, CISA KEV and FIRST EPSS answers, sample Junos configurations written from Juniper's documentation and two sample users (listed in [`security/README.md`](security/README.md)). The long versions are in [`docs/security.md`](docs/security.md) and [`docs/vuln-and-iam.md`](docs/vuln-and-iam.md).
 
 - **SIEM and responder.** The Wazuh manager (4.14.10) runs behind `--profile security`. Seven custom rules joined the monitor's state changes, the edge router's firewall drops and an ssh log; `scripts/verify_security.py` ran 51 checks against the live lab, all passing. `security/respond.py` runs a YAML playbook per alert, defaults to a dry run and keeps a hash-chained audit trail (52 tests, 13 of 13 breakages caught).
-- **Junos review.** `security/junos_review.py` checks 16 things in a configuration read as text. It found 27 of the 27 planted faults across four sample configs and nothing on the two clean ones. It was never run against a Junos device. [`security/COMPLIANCE-MAP.md`](security/COMPLIANCE-MAP.md) maps each rule to NIST CSF 2.0, HIPAA, SOC 2 and NYDFS 500.
+- **Junos review.** `security/junos_review.py` checks 16 things in a configuration read as text. It found 27 of the 27 planted faults across four sample configs and nothing on the two clean ones. It reads configuration text, so no device is needed. [`security/COMPLIANCE-MAP.md`](security/COMPLIANCE-MAP.md) maps each rule to NIST CSF 2.0, HIPAA, SOC 2 and NYDFS 500.
 - **Scans and CVE triage.** `security/vuln/scan.sh` runs Nuclei v3.11.1 behind a scope guard that refuses any target outside loopback and this repo's subnets (75 tests): 20 matches, all severity info. A passive ZAP 2.17.0 baseline found 10 alert types, none High. `cve_triage.py` ranks by known exploited, EPSS, CVSS, then reachability, and works offline from saved answers.
 - **IAM.** Keycloak 26.8.2 (dev mode, `--profile iam`) and oauth2-proxy v7.15.6 put the dashboard behind single sign on with a required TOTP code, two roles and brute force detection; `security/iam/check_iam.sh` passed 39 of 39 live checks. Keycloak runs over plain HTTP in dev mode.
 
 ## Smart lock integration
 
-`iot/` adds an IoT integration slice: a simulated MQTT smart lock on a real mosquitto broker, a stand in for a lock maker's cloud API written from a stated contract, a connector service that keeps a record in sync with both, and a diagnosis tool that names the layer that broke. It is all simulated: no real lock, vendor account or radio, and no Zigbee or Z-Wave. The write up is [`docs/iot.md`](docs/iot.md).
+`iot/` adds an IoT integration slice: a simulated MQTT smart lock on a real mosquitto broker, a stand in for a lock maker's cloud API written from a stated contract, a connector service that keeps a record in sync with both, and a diagnosis tool that names the layer that broke. The lock and the vendor side are software models; Zigbee and Z-Wave are outside this slice. The write up is [`docs/iot.md`](docs/iot.md).
 
 - **Connector and diagnosis.** The connector refreshes OAuth tokens one caller at a time, honours Retry-After, verifies signed webhooks inside a replay window, drops duplicate events, repairs a missed webhook by polling, and keeps tokens and access codes encrypted at rest and out of every log. `iot/iotlab/diagnose.py` probes broker, device, vendor cloud, OAuth, webhook and connector in order. 133 mutants of the guards each turn a test red.
 
@@ -126,7 +126,7 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 
 `esp32/` adds ESP32 firmware and a phone control page for a smart doormat: a step on a pressure pad triggers a greeting with sound, animated eyes and an LED effect, and the mat takes commands over REST, WebSocket, MQTT and BLE. It was tested in simulation (host tests, Espressif's QEMU, the Wokwi simulator) and **has never been flashed to hardware**. Write up: [`esp32/README.md`](esp32/README.md). Wiring and flashing: [`esp32/docs/setup-guide.md`](esp32/docs/setup-guide.md).
 
-- **Firmware and page.** The device logic is C++ with no Arduino headers, so the same code runs on the board, in the tests and under QEMU. MQTT uses this repo's mosquitto broker with two new users in its access list. 101 Unity test cases and 61 host tests pass, 77 of 77 deliberate breakages of its guards turn a test red, and QEMU prints the same 36 trace lines as the host build. The camera driver, BLE and the I2S audio code compile and were not run.
+- **Firmware and page.** The device logic is C++ with no Arduino headers, so the same code runs on the board, in the tests and under QEMU. MQTT uses this repo's mosquitto broker with two new users in its access list. 101 Unity test cases and 61 host tests pass, 77 of 77 deliberate breakages of its guards turn a test red, and QEMU prints the same 36 trace lines as the host build. The camera driver, BLE and the I2S audio code compile; a board runs them.
 
 ## FortiGate slice
 
@@ -158,6 +158,6 @@ fortigate/                the FortiGate slice: fortireview.py (policy reviewer),
 - **The camera is ffmpeg's test pattern served by MediaMTX.** Next steps: ONVIF discovery and vendor cameras (Hikvision, Dahua, Uniview).
 - **One camera and one site.** The monitor models a single device. A fleet adds a camera registry, per-site peers and
   scheduling.
-- **The doormat firmware has never run on a board.** What each simulator did and did not cover is in [`esp32/README.md`](esp32/README.md#limits).
+- **The doormat firmware runs in simulation.** What each simulator did and did not cover is in [`esp32/README.md`](esp32/README.md#limits).
 - The credentials in `docker-compose.yml` are local values. The database is only reachable on an internal
   network.

@@ -9,7 +9,7 @@ missing, and this script exits 1. A mutant whose anchor text is no longer in the
   14 mutants switch one rule off (its function returns nothing)
   the rest each break one guard inside the reader, the object resolution or a rule: a severity, a default, a comparison
 
-    python fortigate/tests/run_mutations.py [--save docs/test-runs/2026-11-29-fortigate-mutations.txt] [--check-anchors] [--jobs 4]
+    python fortigate/tests/run_mutations.py [--save docs/test-runs/2026-11-29-fortigate-mutations.txt] [--check-anchors] [--jobs 8]
 """
 from __future__ import annotations
 
@@ -204,7 +204,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--save")
     ap.add_argument("--check-anchors", action="store_true")
-    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--jobs", type=int, default=8)
     args = ap.parse_args(argv)
     jobs = []
     for module, path, env_var, mutants, with_rules in TARGETS:
