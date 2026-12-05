@@ -1,0 +1,95 @@
+{
+  "when": "2026-12-05T19:25:01+00:00",
+  "passed": 20,
+  "total": 20,
+  "rtt_us_by_case": {
+    "far4": 13,
+    "plain": 16,
+    "slow40": 40143,
+    "slow80": 80072,
+    "windows_header": 11,
+    "windows_header_ttl128": 16
+  },
+  "checks": [
+    {
+      "name": "plain: the sniffer read the client's SYN",
+      "ok": true
+    },
+    {
+      "name": "plain: stack named from the option order",
+      "ok": true
+    },
+    {
+      "name": "slow40: the sniffer read the client's SYN",
+      "ok": true
+    },
+    {
+      "name": "slow40: stack named from the option order",
+      "ok": true
+    },
+    {
+      "name": "slow80: the sniffer read the client's SYN",
+      "ok": true
+    },
+    {
+      "name": "slow80: stack named from the option order",
+      "ok": true
+    },
+    {
+      "name": "far4: the sniffer read the client's SYN",
+      "ok": true
+    },
+    {
+      "name": "far4: stack named from the option order",
+      "ok": true
+    },
+    {
+      "name": "windows_header: the sniffer read the client's SYN",
+      "ok": true
+    },
+    {
+      "name": "windows_header: stack named from the option order",
+      "ok": true
+    },
+    {
+      "name": "windows_header_ttl128: the sniffer read the client's SYN",
+      "ok": true
+    },
+    {
+      "name": "windows_header_ttl128: stack named from the option order",
+      "ok": true
+    },
+    {
+      "name": "plain: header and wire agree",
+      "ok": true
+    },
+    {
+      "name": "plain: no hops between client and server",
+      "ok": true
+    },
+    {
+      "name": "far4: observed TTL 60 is read as start 64, 4 hops",
+      "ok": true
+    },
+    {
+      "name": "windows_header: a Windows header over a Linux SYN is reported",
+      "ok": true
+    },
+    {
+      "name": "windows_header_ttl128: header lie and TTL-vs-options both reported",
+      "ok": true
+    },
+    {
+      "name": "plain: eBPF handshake RTT in 0 to 10 ms",
+      "ok": true
+    },
+    {
+      "name": "slow40: eBPF handshake RTT in 38 to 60 ms",
+      "ok": true
+    },
+    {
+      "name": "slow80: eBPF handshake RTT in 78 to 110 ms",
+      "ok": true
+    }
+  ]
+}

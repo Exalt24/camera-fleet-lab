@@ -135,6 +135,10 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 - **Reviewer.** `fortigate/fortireview.py` reads `show full-configuration` text and checks 14 things: any-any accept, logging off, a missing logged final deny, shadowed policies with groups, zones and schedules resolved, http or telnet administration, management on the WAN and more. It found every planted fault in three sample configs and nothing in the clean one. 125 tests, 52 of 52 breakages caught.
 - **Switch and guests.** `fortigate/lab/vswitch.py` is a VLAN-aware switch for QEMU `-netdev stream` links, so guests share VLANs with no tap device and no administrator rights. Three Alpine Linux guests under QEMU 11.1.0 and WHPX answered inside a VLAN and not across one.
 
+## Wire slice: the handshake as evidence
+
+`wire/` names a client's stack from its SYN (an AF_PACKET sniffer) and times the handshake with two eBPF TC programs. In `docs/wire_last_run.json` (one run, a veth pair in one container) 20 of 20 checks pass and the timer read 40,143 and 80,072 microseconds for 40 ms and 80 ms of delay. Cases and limits: [`wire/README.md`](wire/README.md).
+
 ## Layout
 
 ```
@@ -149,6 +153,7 @@ docs/                     last_run.json, demo.gif, demo.mp4, security.md, vuln-a
 security/                 Wazuh rules and decoders, sensors, playbooks, respond.py, junos_review.py, vuln/ (Nuclei, ZAP, CVE triage), iam/ (Keycloak realm, checks), tests
 iot/                      the smart lock slice: lock simulator, vendor cloud stand-in, connector, diagnosis tool, tests (iot/README.md)
 esp32/                    the smart doormat slice: lib/doormat_core (device logic), firmware/, web/ (control page), host/ (emulation), tests/, qemu/, wokwi/ (esp32/README.md)
+wire/                     the handshake slice: synprint.py (SYN reader), probe_server.py, bpf/ (eBPF TC handshake timer), lab.sh, tests/, mutants.py (wire/README.md)
 fortigate/                the FortiGate slice: fortireview.py (policy reviewer), lab/ (VLAN switch, guests, applier), samples/, tests/ (fortigate/README.md)
 ```
 

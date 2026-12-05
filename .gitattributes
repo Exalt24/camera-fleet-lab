@@ -20,3 +20,4 @@ Dockerfile* text eol=lf
 # Deliberate tracked logs: the planted and benign logs are test fixtures that the tests read, and the files under docs/security are the saved run records the write ups cite (class_sweep tracked-runtime).
 security/logs/**/*.log tracked-runtime-ok
 docs/security/**/*.log tracked-runtime-ok
+wire/lab.sh text eol=lf

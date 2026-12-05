@@ -30,6 +30,23 @@ jobs:
       - name: Test
         run: python -m pytest -q
 
+  # The wire slice's offline checks: the SYN parser and its rules, then every Python mutant must turn a test red.
+  # The eBPF lab needs a privileged container, so scripts/verify_wire.py stays a local check.
+  wire-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install pytest
+      - name: Tests
+        run: python -m pytest wire/tests -q
+      - name: Mutants
+        run: python wire/mutants.py
+
   # The security layer's offline checks. Nothing here needs Docker, a Wazuh manager, Keycloak or Nuclei and nothing calls the
   # network: the playbook engine, the Junos reviewer, the CVE triage (saved real NVD, KEV and EPSS answers), the realm file, the hub's header policy and the
   # scan scope guard (both scanners) are tested, then every mutation control must turn a test red. The wazuh-logtest scenarios skip themselves when no
