@@ -137,7 +137,7 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 
 ## Wire slice: the handshake as evidence
 
-`wire/` names a client's stack from its SYN (an AF_PACKET sniffer) and times the handshake with two eBPF TC programs. In `docs/wire_last_run.json` (one run, a veth pair in one container) 20 of 20 checks pass and the timer read 40,143 and 80,072 microseconds for 40 ms and 80 ms of delay. Cases and limits: [`wire/README.md`](wire/README.md).
+`wire/` names a client's stack from its SYN (an AF_PACKET sniffer) and times the handshake with two eBPF TC programs. In `docs/wire_last_run.json` (one run, a veth pair in one container) 20 of 20 checks pass and the timer read 40,143 and 80,072 microseconds for 40 ms and 80 ms of delay. A TypeScript collector in the browser posts the page's platform, WebGL renderer, WebGPU adapter and a WebAssembly run to the same server, which sets them beside the wire; a Chromium run reported `platform_windows_wire_linux` and `platform_macos_wire_linux` for the mismatched visitors (`docs/collector_last_run.json`, wire stubbed because AF_PACKET does not exist on Windows). Cases and limits: [`wire/README.md`](wire/README.md).
 
 ## Layout
 

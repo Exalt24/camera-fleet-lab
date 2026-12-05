@@ -16,3 +16,5 @@ security/state/
 # iot runtime state (broker credentials, connector databases and keys), never source
 iot/state/
 *.db
+
+wire/collector/node_modules/

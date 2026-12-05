@@ -29,6 +29,16 @@ PY_MUTANTS = [
     ("probe_server.py", "the table grows one past its limit", "while len(self._rows) > self._limit:", "while len(self._rows) > self._limit + 1:"),
     ("probe_server.py", "a refreshed SYN keeps its old place", "self._rows.pop(key, None)", "pass"),
     ("probe_server.py", "a missing SYN is not reported", 'body["contradictions"] = ["no_syn_seen"]', 'body["contradictions"] = []'),
+    ("browser_checks.py", "a Windows platform is read as macOS", 'return "windows"', 'return "macos"'),
+    ("browser_checks.py", "the page platform never meets the wire", 'if plat != "unknown" and wire_family != "unknown" and plat != wire_family:', "if False:"),
+    ("browser_checks.py", "the page platform never meets the header", 'if plat != "unknown" and ua_family != "unknown" and plat != ua_family:', "if False:"),
+    ("browser_checks.py", "a software GPU on Linux is flagged too", 'if renderer_is_software(report) and "linux" != plat:', "if renderer_is_software(report):"),
+    ("browser_checks.py", "a software GPU is never recognised", "return bool(SOFTWARE_GPU.search(str(gl)))", "return False"),
+    ("browser_checks.py", "a fallback WebGPU adapter is ignored", 'if adapter.get("fallback") is True:', "if False:"),
+    ("browser_checks.py", "a failed WebAssembly run passes", 'if (report.get("wasm") or {}).get("ok") is not True:', 'if (report.get("wasm") or {}).get("ok") is False:'),
+    ("browser_checks.py", "navigator.platform is read before the client hints platform", 'for key in ("uaDataPlatform", "platform"):', 'for key in ("platform", "uaDataPlatform"):'),
+    ("probe_server.py", "an oversize report is accepted", "if not 0 < length <= MAX_REPORT_BYTES:", "if not 0 < length:"),
+    ("probe_server.py", "page contradictions are dropped from the answer", 'body["contradictions"] = body["contradictions"] + body["browser_contradictions"]', "pass"),
 ]
 
 BPF_MUTANTS = [

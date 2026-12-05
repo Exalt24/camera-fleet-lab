@@ -46,6 +46,13 @@ jobs:
         run: python -m pytest wire/tests -q
       - name: Mutants
         run: python wire/mutants.py
+      - name: Browser collector build and WebAssembly probes
+        working-directory: wire/collector
+        run: |
+          npm ci
+          npx tsc -p .
+          git diff --exit-code collector.js
+          node wasm.test.mjs
 
   # The security layer's offline checks. Nothing here needs Docker, a Wazuh manager, Keycloak or Nuclei and nothing calls the
   # network: the playbook engine, the Junos reviewer, the CVE triage (saved real NVD, KEV and EPSS answers), the realm file, the hub's header policy and the
