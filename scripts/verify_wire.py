@@ -1,3 +1,4 @@
+# LIFESPAN: permanent
 """End-to-end check of the wire/ slice. Needs Docker with a kernel that allows eBPF and netem (Docker Desktop's WSL2 kernel does).
 
 Builds wire/Dockerfile, runs it privileged (wire/lab.sh makes a client network namespace and a veth pair inside the one
