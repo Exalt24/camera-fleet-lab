@@ -9,6 +9,6 @@
     "test": "node wasm.test.mjs"
   },
   "devDependencies": {
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.2"
   }
 }
