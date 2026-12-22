@@ -135,6 +135,10 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 - **Reviewer.** `fortigate/fortireview.py` reads `show full-configuration` text and checks 14 things: any-any accept, logging off, a missing logged final deny, shadowed policies with groups, zones and schedules resolved, http or telnet administration, management on the WAN and more. It found every planted fault in three sample configs and nothing in the clean one. 125 tests, 52 of 52 breakages caught.
 - **Switch and guests.** `fortigate/lab/vswitch.py` is a VLAN-aware switch for QEMU `-netdev stream` links, so guests share VLANs with no tap device and no administrator rights. Three Alpine Linux guests under QEMU 11.1.0 and WHPX answered inside a VLAN and not across one.
 
+## Network and virtualization inventory
+
+`netops/inventory.py` is one read only morning check across Meraki, UniFi, Sophos Firewall and vCenter: it lists devices, firewall rules and virtual machines and picks out the offline, disabled and powered off ones. The Meraki, UniFi and Sophos calls follow the vendors' published API descriptions and SDK. Five tests run it against a local stand-in (`python -m unittest discover -s netops`), including a 429 retry, pagination and a failed login. No vendor hardware or cloud account was used.
+
 ## Wire slice: the handshake as evidence
 
 `wire/` names a client's stack from its SYN (an AF_PACKET sniffer) and times the handshake with two eBPF TC programs. In `docs/wire_last_run.json` (one run, a veth pair in one container) 20 of 20 checks pass and the timer read 40,143 and 80,072 microseconds for 40 ms and 80 ms of delay. A TypeScript collector in the browser posts the page's platform, WebGL renderer, WebGPU adapter and a WebAssembly run to the same server, which sets them beside the wire; a Chromium run reported `platform_windows_wire_linux` and `platform_macos_wire_linux` for the mismatched visitors (`docs/collector_last_run.json`, wire stubbed because AF_PACKET does not exist on Windows). Cases and limits: [`wire/README.md`](wire/README.md).

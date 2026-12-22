@@ -96,6 +96,8 @@ jobs:
         run: python -m pytest fortigate/tests -q
       - name: Mutation controls
         run: python fortigate/tests/run_mutations.py --jobs 2
+      - name: Network inventory against its stand-in
+        run: python -m unittest discover -s netops
 
   # The smart lock slice. The tests start a real mosquitto container (the runner has Docker) and everything else is Python. The full
   # mutation run takes longer than a CI job should, so CI only checks that every mutant still applies to the code (a renamed line would
