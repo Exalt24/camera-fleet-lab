@@ -91,21 +91,7 @@ The first five rows are from `docs/last_run.json`, one run on one machine, so re
 
 ## What I got wrong (and how the stack showed me)
 
-These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was found and fixed without a regression test.
-
-1. **I assumed persistent keepalive refreshes the WireGuard handshake. It doesn't.** My first version called the tunnel
-   "stale" when the last handshake was older than 30 s. The probe history showed `state=down` with
-   `tcp=True rtsp=True`. A working camera was reported dead, flapping every couple of minutes. Persistent keepalive only holds
-   the NAT mapping open. WireGuard re-handshakes about every 120 s and a session lives up to 180 s. So a *healthy*
-   tunnel's handshake age cycles from 0 to roughly 3 minutes. The monitor now decides whether the tunnel works by sending
-   a packet through it (a ping). It reports the handshake age as information only. Regression test:
-   `test_a_healthy_tunnel_with_an_old_handshake_is_still_up`.
-2. **Three smaller finds**, fixed without a regression test: the monitor's `INFO` logs were silently dropped, `asyncmy` has no Python 3.13 wheel (I switched to `aiomysql`), and SQLAlchemy's pool pre-ping crashed with that driver pair (the hub pins 2.1 now). More in [`DEBUGGING.md`](DEBUGGING.md).
-3. **The first end-to-end run failed 4 of 15 checks** (an observation from that day, no output saved). Two were my test or image bugs: the hub image had no `ping`, and the
-   WebRTC page answers `302` before `200`. The other two came from the wrong model in item 1 (the recovery check and the
-   "tunnel still fresh" check).
-4. **A closed-port unit test passed on Linux and failed on Windows.** Windows keeps retrying SYNs to a closed local
-   port for about 2 s, so it looks like a timeout. The test is skipped on Windows with the reason written next to it.
+My first version reported a working camera as dead, because persistent keepalive does not refresh the WireGuard handshake. That and the other finds are in [docs/what-i-got-wrong.md](docs/what-i-got-wrong.md).
 
 ## Security layer, vulnerability assessment and IAM
 
@@ -145,23 +131,24 @@ These are real. Items 1, 3 and 4 are pinned by a test or a check. Item 2 was fou
 
 `wire/` names a client's stack from its SYN (an AF_PACKET sniffer) and times the handshake with two eBPF TC programs. In `docs/wire_last_run.json` (one run, a veth pair in one container) 20 of 20 checks pass and the timer read 40,143 and 80,072 microseconds for 40 ms and 80 ms of delay. A TypeScript collector in the browser posts the page's platform, WebGL renderer, WebGPU adapter and a WebAssembly run to the same server, which sets them beside the wire; a Chromium run reported `platform_windows_wire_linux` and `platform_macos_wire_linux` for the mismatched visitors (`docs/collector_last_run.json`, wire stubbed because AF_PACKET does not exist on Windows). Cases and limits: [`wire/README.md`](wire/README.md).
 
-## Layout
+## Help call: screen sharing with voice
+
+![The asker's page with the six digit code and the helper's red ring on the shared screen](docs/helpcall.png)
+
+*The asking side during the automated test, with the helper's ring on the shared screen. The screen is Chromium's test picture.*
+
+One person shares their screen and reads out a six digit code, and one helper joins with it. The two browsers connect to each other over WebRTC, with voice both ways when each side allows the microphone. The helper can click the picture to put a ring on the other person's preview of their screen. The server only passes the setup messages: a code takes one helper, expires after ten minutes unused, and an address is locked out after five wrong codes.
 
 ```
-docker-compose.yml        the four containers and three networks
-camera/mediamtx.yml       the stand-in camera (RTSP + WebRTC, ffmpeg test pattern)
-edge/                     the site router: WireGuard, iptables NAT + firewall
-hub/app/                  FastAPI monitor: probe.py (layers), db.py (pool), main.py (API), dashboard.html
-hub/tests/                offline tests for the probe layer
-scripts/verify.py         end-to-end proof, both faults
-demo/record.mjs           Playwright recording of the dashboard through both faults
-docs/                     last_run.json, demo.gif, demo.mp4, security.md, vuln-and-iam.md, iot.md and the run files of each slice
-security/                 Wazuh rules and decoders, sensors, playbooks, respond.py, junos_review.py, vuln/ (Nuclei, ZAP, CVE triage), iam/ (Keycloak realm, checks), tests
-iot/                      the smart lock slice: lock simulator, vendor cloud stand-in, connector, diagnosis tool, tests (iot/README.md)
-esp32/                    the smart doormat slice: lib/doormat_core (device logic), firmware/, web/ (control page), host/ (emulation), tests/, qemu/, wokwi/ (esp32/README.md)
-wire/                     the handshake slice: synprint.py (SYN reader), probe_server.py, bpf/ (eBPF TC handshake timer), lab.sh, tests/, mutants.py (wire/README.md)
-fortigate/                the FortiGate slice: fortireview.py (policy reviewer), lab/ (VLAN switch, guests, applier), samples/, tests/ (fortigate/README.md)
+python helpcall/server.py                  # http://127.0.0.1:8200/
+python -m pytest helpcall/tests -q         # needs: pip install pytest playwright
 ```
+
+The server listens on this machine only and there is no TURN server, so a call between two homes would need HTTPS hosting and TURN added.
+
+## Layout
+
+What each folder holds is listed in [docs/layout.md](docs/layout.md).
 
 ## Scope and next steps
 
