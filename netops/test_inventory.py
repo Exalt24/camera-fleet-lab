@@ -111,6 +111,32 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual([r["name"] for r in inventory.needs_attention(rows)], ["file01"])
         self.assertEqual(SEEN, [("DELETE", "/api/session", "sess")])
 
+    def test_the_command_reads_every_configured_source_and_exits_1_when_something_is_down(self):
+        StandIn.throttled, lines = True, []
+        env = {"MERAKI_API_KEY": "mk", "MERAKI_ORG_ID": "7", "MERAKI_BASE": self.base,
+               "UNIFI_API_KEY": "uk", "UNIFI_BASE": self.base,
+               "SOPHOS_HOST": "127.0.0.1", "SOPHOS_USER": "admin", "SOPHOS_PASSWORD": "p&w",
+               "SOPHOS_PORT": str(self.port), "SOPHOS_SCHEME": "http",
+               "VCENTER_URL": self.base + "/", "VCENTER_USER": "u", "VCENTER_PASSWORD": "p"}
+        self.assertEqual(inventory.main([], env, lines.append), 1)
+        text = "\n".join(lines)
+        for expected in ("meraki: 2 read", "unifi: 2 read", "sophos: 2 read", "vcenter: 2 read", "old-rdp", "file01"):
+            self.assertIn(expected, text)
+
+    def test_a_source_that_fails_is_named_without_hiding_the_others_and_exits_2(self):
+        lines = []
+        env = {"UNIFI_API_KEY": "wrong", "UNIFI_BASE": self.base,
+               "VCENTER_URL": self.base, "VCENTER_USER": "u", "VCENTER_PASSWORD": "p"}
+        self.assertEqual(inventory.main(["--json"], env, lines.append), 2)
+        report = json.loads(lines[0])
+        self.assertEqual(report["read"], {"vcenter": 2})
+        self.assertIn("HTTP 401", report["failed"]["unifi"])
+
+    def test_nothing_configured_is_an_error_not_an_all_clear(self):
+        lines = []
+        self.assertEqual(inventory.main([], {"SOPHOS_HOST": "h"}, lines.append), 2)
+        self.assertIn("no source is configured", "\n".join(lines))
+
 
 if __name__ == "__main__":
     unittest.main()
